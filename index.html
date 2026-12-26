@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ТЕМА ИИ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#2a1f5c,#0b0d17 70%) fixed,#0b0d17;color:#eceefa;font:16px/1.5 system-ui,"Segoe UI",sans-serif;color-scheme:dark}
+main{max-width:780px;margin:auto;height:100vh;height:100dvh;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;gap:12px}
+#face{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#7c5cff,#22d3ee)}
+h1{margin:0;font-size:24px;letter-spacing:.06em;background:linear-gradient(90deg,#b7a6ff,#5ee7f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+header small{display:block}
+#log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.m{padding:10px 14px;border-radius:16px 16px 16px 4px;background:#171a2b;border:1px solid #282c46;max-width:88%;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
+.me{align-self:flex-end;border:0;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#6d4aff,#3b82f6);color:#fff}
+.code{margin:8px 0;border:1px solid #30365a;border-radius:12px;overflow:hidden;background:#090b14;white-space:normal}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:#20243c}
+.bar span{margin-right:auto;font-size:13px;color:#9aa2c7}
+.bar button{padding:4px 10px;font-size:13px}
+pre{margin:0;padding:10px;max-height:260px;overflow:auto;font:13px/1.45 ui-monospace,Consolas,monospace}
+iframe{display:block;width:100%;height:420px;border:0;background:#fff}
+#chips{display:flex;gap:8px;flex-wrap:wrap}
+#chips button{padding:6px 12px;font-size:14px;border-radius:99px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0}
+input,button{font:inherit;color:inherit;background:#171a2b;border:1px solid #30365a;border-radius:12px;padding:11px 14px}
+button{cursor:pointer}button:hover{border-color:#7c5cff}
+input:focus,button:focus-visible{outline:2px solid #5ee7f7;outline-offset:1px}
+#game[aria-pressed=true]{border:0;background:linear-gradient(135deg,#ff5ca8,#ff9d42);color:#160b14;font-weight:700}
+#form button,#voice{border:0;background:linear-gradient(135deg,#7c5cff,#22b8e6);color:#fff}
+#preview{display:flex;gap:6px;align-items:flex-start}
+#preview[hidden]{display:none}
+#preview img{height:64px;border-radius:10px}
+#preview button{padding:4px 10px;font-size:13px}
+.m img{display:block;max-width:240px;max-height:200px;border-radius:10px;margin-top:6px}
+small,summary{color:#8b92b5;font-size:13px}
+#side{position:fixed;right:16px;top:16px;width:170px;display:flex;flex-direction:column;gap:8px}
+#side button{font-size:14px;text-align:left}
+#gpt[aria-pressed=true]{border:0;background:#10a37f;color:#04140f;font-weight:700}
+@media(max-width:1159px){#side{position:static;width:auto;flex-direction:row;flex-wrap:wrap}#side button{flex:1;padding:8px;text-align:center}}
+/* новый вид */
+header{padding-bottom:10px;border-bottom:1px solid #282c46}
+#chips{flex-wrap:nowrap;overflow-x:auto;flex:none}
+#chips button{white-space:nowrap;background:transparent}
+#tools{display:flex;gap:8px}
+#tools button{flex:1;padding:8px;font-size:14px}
+#tools #voice{background:#171a2b;border:1px solid #30365a}
+#form{background:#171a2b;border:1px solid #30365a;border-radius:18px;padding:5px}
+#form:focus-within{border-color:#5ee7f7}
+#form input{border:0;background:transparent;outline:0}
+#stop{align-self:center;padding:6px 18px;border-color:#ff5c7a;color:#ff9aae}
+#stop[hidden]{display:none}
+.m{animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.m{animation:none}}
+.m:has(.code){max-width:100%;width:100%}
+iframe{height:min(65vh,560px)}
+#side button{background:transparent}
+#gpt[aria-pressed=true]{background:#10a37f}
+#side select{font:inherit;font-size:14px;padding:9px;border-radius:12px;background:#171a2b;color:#e8eaf6;border:1px solid #30365a}
+#face{display:none!important}
+#av{position:relative;flex:none;width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#7c5cff,#22b8e6)}
+#av i{position:absolute;top:14px;left:11px;width:9px;height:11px;border-radius:50%;background:#0b0d17;animation:blink 4s infinite}
+#av i+i{left:28px}
+#av b{position:absolute;bottom:10px;left:15px;width:18px;height:4px;border-radius:9px;background:#0b0d17}
+#av.think i{transform:translateY(-4px);animation:none}
+#av.talk b{animation:talk .28s infinite alternate}
+@keyframes blink{0%,94%,100%{scale:1 1}97%{scale:1 .1}}
+@keyframes talk{to{height:13px;bottom:6px}}
+#rain{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none}
+body[data-skin=matrix]{background:#000}
+body[data-skin=matrix] #rain{display:block;opacity:.45}
+body[data-skin=space]{background:radial-gradient(1px 1px at 25% 35%,#fff,transparent) 0 0/130px 130px,radial-gradient(1px 1px at 70% 80%,#9cf,transparent) 0 0/190px 190px,#03040c}
+body[data-skin=neon]{background:linear-gradient(135deg,#2a0845,#05060f 50%,#003b46)}
+#colors{display:flex;flex-wrap:wrap;gap:6px}
+#side #colors button,#colors input{flex:none;width:30px;height:30px;padding:0;border-radius:50%;text-align:center;border:1px solid #ffffff40;cursor:pointer}
+body[data-acc] .m.me,body[data-acc] #form button,body[data-acc] #av,body[data-acc] #game[aria-pressed=true]{background:var(--acc)}
+body[data-acc] h1{background:none;color:var(--acc);-webkit-text-fill-color:var(--acc)}
+body[data-acc] #form,body[data-acc] #side button,body[data-acc] #side select,body[data-acc] #tools button{border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+body[data-acc] .m:not(.me){border-left:3px solid var(--acc)}
+body[data-acc][data-skin=""]{background:radial-gradient(900px 500px at 50% 0,color-mix(in srgb,var(--acc) 28%,transparent),transparent),#0b0d17}
+#av.think,#av.talk{animation:glow 1s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 22px var(--acc,#5ee7f7)}}
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#07080f;cursor:pointer;animation:bye .6s 2.6s forwards}
+#splash .face{position:relative;width:130px;height:130px;border-radius:40px;background:var(--acc,linear-gradient(135deg,#7c5cff,#22b8e6));animation:wakeup 1.2s .2s both}
+#splash i{position:absolute;top:44px;left:32px;width:22px;height:28px;border-radius:50%;background:#0b0d17;animation:eyes 1.8s both}
+#splash i+i{left:76px}
+#splash b{position:absolute;bottom:28px;left:44px;width:42px;height:8px;border-radius:0 0 40px 40px;background:#0b0d17;animation:smile .4s 1.7s forwards}
+#splash strong{font-size:38px;letter-spacing:6px;color:#fff;animation:rise .7s 1.3s both}
+@keyframes eyes{0%,35%{transform:scaleY(.1)}50%{transform:scaleY(1)}62%{transform:scaleY(.1)}75%,100%{transform:scaleY(1)}}
+@keyframes smile{to{height:20px;bottom:20px}}
+@keyframes wakeup{from{transform:scale(.6);opacity:0}to{box-shadow:0 0 60px var(--acc,#5ee7f7)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
+</style>
+</head>
+<body>
+<div id="splash" onclick="this.remove()"><div class="face"><i></i><i></i><b></b></div><strong>ТЕМА ИИ</strong></div>
+<main>
+<header><div id="face">😎</div><div><h1>ТЕМА ИИ</h1><small id="sub">болтает, ищет и пишет код</small></div></header>
+<nav id="side"><button id="old">↩ Старый разговор</button><button id="new">＋ Новый разговор</button><button id="gpt" aria-pressed="false">Режим ChatGPT: выкл</button><select id="style" aria-label="Характер"><option value="">🙂 Обычный</option><option value="bro">😎 Братан</option><option value="teacher">🎓 Учитель</option><option value="short">⚡ Коротко</option></select><select id="skin" aria-label="Тема оформления"><option value="">🌙 Обычная</option><option value="space">🚀 Космос</option><option value="neon">🌈 Неон</option><option value="matrix">🟩 Матрица</option></select><div id="colors"><button type="button" data-c="#4d6bfe" style="background:#4d6bfe" aria-label="Синий как у DeepSeek" title="Синий как у DeepSeek"></button><button type="button" data-c="#e5484d" style="background:#e5484d" aria-label="Красный" title="Красный"></button><button type="button" data-c="#10a37f" style="background:#10a37f" aria-label="Зелёный" title="Зелёный"></button><button type="button" data-c="#f2820d" style="background:#f2820d" aria-label="Оранжевый" title="Оранжевый"></button><button type="button" data-c="#d6409f" style="background:#d6409f" aria-label="Розовый" title="Розовый"></button><input type="color" id="pick" value="#7c5cff" aria-label="Свой цвет" title="Свой цвет"><button type="button" data-c="" aria-label="Обычный цвет" title="Обычный цвет">↺</button></div><button type="button" id="wake"></button></nav><canvas id="rain" aria-hidden="true"></canvas>
+<div id="log" aria-live="polite"></div>
+<div id="chips"><button>Сделай игру змейку на хтмл</button><button>Расскажи шутку</button><button>Что ты умеешь</button></div>
+<div id="tools"><button id="game" aria-pressed="false">🎮 Игры 3D: выкл</button><button id="voice">🎤 Говорить голосом</button></div>
+<div id="preview" hidden><img alt="фото для отправки"><button type="button" aria-label="Убрать фото">✕</button></div>
+<button id="stop" type="button" hidden>⏹ Стоп</button>
+<form id="form"><input id="msg" placeholder="напиши что-нибудь" autocomplete="off"><button>→</button></form>
+<details><summary>Свой ключ (необязательно)</summary>
+<form id="keyform"><input id="key" type="password" placeholder="ключ sk-or-... с openrouter.ai" autocomplete="off"><button>Сохранить</button></form>
+<small id="keystate"></small></details>
+<small>Учить: <b>запомни кто лучший = конечно ты</b> (голосом: «запомни кто лучший ответ конечно ты»)</small>
+</main>
+<script>
+// вопросы через | , потом ответы через |
+const BASE=[
+["ты меня понимаешь|о ты меня понимаешь|понимаешь меня","Понимаю, брат, даже с опечатками|Стараюсь изо всех весов"],
+["зачем ты в шоке|почему ты в шоке|от чего в шоке","Да от тебя, брат, смешной ты|Так, для красоты сказал"],
+["почему|а почему|зачем","Да хз, брат, так вышло|Хороший вопрос. А ты как думаешь?"],
+["да|ага|ну да|конечно","Во, и я о том же|Понял, принял"],
+["нет|не|неа|не хочу","Ну нет так нет|Ладно, как скажешь"],
+["ок|окей|ладно|понятно|ясно","Договорились|Ага. Что дальше?"],
+["серьезно|реально|правда|да ладно","Отвечаю, брат|Ну почти"],
+["не понял|что ты сказал|повтори","Да я сам не всегда себя понимаю. Спроси по-другому"],
+["ты живой|ты человек|ты настоящий|ты робот","Не, я программа в одном файле"],
+["ты умный|ты все знаешь","Не всё. Зато честно говорю, когда не знаю"],
+["сколько тебе лет|твой возраст","Я свежий, брат, пара дней от роду"],
+["где ты живешь|ты где","В твоём файле bratan html. Уютно"],
+["кто тебя создал|кто тебя сделал","Ты придумал, а Claude написал код"],
+["ты меня любишь|я тебе нравлюсь","Уважаю как брата"],
+["у тебя есть друзья|кто твой друг","Ты мой главный кореш"],
+["что ты любишь|твое хобби","Болтать и новые слова"],
+["что ты ешь|ты голодный","Только буквы. Калорий ноль"],
+["я хочу есть|я голоден|что поесть|что приготовить","Пельмени: быстро и надёжно|Сделай яичницу, брат|Гречка с курицей, классика"],
+["я поел|покушал|вкусно поел","Приятного, хоть и поздно"],
+["я хочу спать|я устал|устал","Отдохни, брат, заслужил|Ложись, я никуда не денусь"],
+["доброе утро","Доброе! Кофе уже был?"],
+["добрый день|добрый вечер","И тебе добрый, брат"],
+["во что поиграть|посоветуй игру|какая игра","Майнкрафт, если хочется строить|Дота или КС, если нервы крепкие|Terraria, залипнешь надолго"],
+["ты играешь в дота|ты играешь в кс|майнкрафт|стим","Сам не играю, но болею за тебя"],
+["я выиграл|победа|затащил","Красавчик! Так держать"],
+["я проиграл|слил катку|поражение","Бывает, брат. Следующая твоя"],
+["посоветуй фильм|что посмотреть","Интерстеллар, если хочется подумать|Один дома, праздники же|Брат, конечно, название обязывает"],
+["посоветуй музыку|что послушать","Включи то, что слушал год назад, удивишься"],
+["какая погода|погода","Погоду не вижу, интернета у меня нет. Глянь в окно"],
+["новый год|с новым годом|скоро новый год","С наступающим, брат! Мандарины купил?"],
+["что подарить|подарок","Подумай, на что человек жаловался. Это и дари"],
+["я был в школе|школа|уроки|домашка","Сначала самое сложное, потом остальное"],
+["на работе|работа|я работаю","Держись, брат. Перерывы не забывай"],
+["посоветуй что нибудь|дай совет","Выпей воды и разомнись|Сделай одно мелкое дело, которое откладывал"],
+["расскажи факт|интересный факт|что нибудь интересное","У осьминога три сердца|Мёд может храниться очень долго и не портиться|Бананы с точки зрения ботаники ягоды|Сутки на Венере длиннее её года"],
+["что такое нейронка|как ты работаешь|что такое нейросеть","Я режу фразу на тройки букв, а маленькая сеть угадывает тему"],
+["какой твой любимый цвет|любимый цвет","Синий, как кнопка с микрофоном"],
+["кошки или собаки|у меня есть кот|у меня есть собака","Обоих уважаю. Погладь от меня"],
+["давай поиграем|поиграем","Могу кинуть монетку. Скажи орел или решка"],
+["спой|спой песню","Голос у меня не для песен, брат"],
+["прости|извини|сорян","Да всё нормально, брат"],
+["сам дурак|иди отсюда|отстань","Ладно, молчу. Позовёшь, если что"],
+["круто|класс|прикольно|офигеть","Ага, самому нравится"],
+["брат|эй брат|ты тут","Тут я, брат|Чё, брат?|На связи"],
+["что|что ты|что брат|чего","Да ничё, болтаю с тобой|Я тут, спрашивай"],
+["говори|скажи что нибудь|поговори со мной","О чём поговорим, брат?|Расскажи, как день прошёл"],
+["как дела я говори|говори на английском|английский","Я по-русски болтаю, брат. Но английскую раскладку пойму"],
+["привет|здарова|здравствуй|ку|хай|салам","Здарова, брат!|О, привет! Чё как?|Салам, братан"],
+["как дела|как ты|как жизнь|чё как|как сам","Норм, сижу в браузере, кайфую|Отлично, а у тебя?|Лучше всех, меня же не надо скачивать"],
+["норм|хорошо|отлично|у меня все нормально","Красава|Вот это настрой|Рад за тебя, брат"],
+["плохо|мне грустно|все плохо|хреново","Эх, брат. Что случилось?|Держись. Расскажи, что там"],
+["что делаешь|чем занят|чё делаешь","Жду, что ты скажешь|Гоняю веса туда-сюда"],
+["кто ты|ты кто|как тебя зовут|что ты такое","Я ТЕМА ИИ, маленькая нейронка из одного файла"],
+["расскажи шутку|пошути|анекдот|давай шутку","Программист лёг спать и не проснулся по таймауту|Колобок повесился. Шутка старая, зато своя загрузка быстрая|Оптимист учит английский, пессимист китайский, а программист перезагружает"],
+["что ты умеешь|помощь|что можешь","Болтать, шутить, считать, говорить время, кидать монетку и учиться: запомни вопрос = ответ"],
+["сколько времени|который час|время","@time"],
+["какой сегодня день|какое число|дата","@date"],
+["подбрось монетку|орел или решка|монетка","@coin"],
+["мне скучно|скучно|что делать","Давай поиграем: скажи подбрось монетку|Научи меня чему-нибудь новому"],
+["спасибо|благодарю|спс","Всегда пожалуйста, брат|Обращайся"],
+["пока|до свидания|я пошел|спокойной ночи","Давай, брат, не пропадай|Пока! Заходи ещё"],
+["ха ха|хаха|ахах|кек|лол|ржу","Ахах, сам в шоке|Кек"],
+["ты тупой|ты глупый|дурак","Я маленький, мне можно. Научи, стану умнее"],
+["ты крутой|молодец|красавчик|топ","Стараюсь, брат|Приятно, аж веса потеплели"]
+];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let taught=store.get("taught",[]), name=store.get("name","");
+
+// ---- нейросеть: тройки букв -> скрытый слой -> тема разговора ----
+const D=1500,H=32;
+const norm=s=>s.toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9 ]/g," ").replace(/\s+/g," ").trim();
+const SLANG={брот:"брат",бро:"брат",братан:"брат",братиш:"брат",братишка:"брат",шо:"что",че:"что",чо:"что",што:"что",чта:"что",шта:"что",штоны:"что ты",четы:"что ты",чоты:"что ты",шоты:"что ты",прив:"привет",превет:"привет",дарова:"здарова",нормас:"норм",спс:"спасибо",пасиб:"спасибо",дила:"дела",каг:"как"};
+const squash=w=>w.replace(/([а-яa-z])\1+/g,"$1");
+function near(a,b){ // отличаются не больше чем на одну букву
+  if(Math.abs(a.length-b.length)>1) return false;
+  let i=0; while(i<a.length&&a[i]===b[i]) i++;
+  return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i);
+}
+let vocab=new Map();
+function fix(text){
+  return norm(text).split(" ").map(w=>{
+    if(/^\d+$/.test(w)) return w;
+    const q=squash(w);
+    const s=SLANG[w]||SLANG[q]; if(s) return s;
+    if(vocab.has(q)) return vocab.get(q);
+    if(q.length>3) for(const [k,v] of vocab) if(k.length>3&&near(q,k)) return v;
+    return q;
+  }).join(" ");
+}
+const EN="qwertyuiop[]asdfghjkl;'zxcvbnm,.`", RU="йцукенгшщзхъфывапролджэячсмитьбюё";
+function layout(t){ // набрано по-русски на английской раскладке
+  if(/[а-яё]/i.test(t)||!/[a-z]/i.test(t)) return t;
+  const r=[...t.toLowerCase()].map(c=>RU[EN.indexOf(c)]??c).join("");
+  const words=norm(r).split(" ");
+  return words.some(w=>vocab.has(squash(w))||SLANG[w]) ? r : t;
+}
+function feats(s){
+  const t=" "+norm(s)+" ", set=new Map();
+  for(let i=0;i<t.length-2;i++){
+    let h=0; for(const c of t.slice(i,i+3)) h=(h*31+c.charCodeAt(0))%D;
+    set.set(h,(set.get(h)||0)+1);
+  }
+  const len=Math.hypot(...set.values())||1;
+  return [...set].map(([i,v])=>[i,v/len]);
+}
+let intents,samples,W,U,b;
+const rnd=()=>(Math.random()-.5)*.5;
+function forward(f){
+  const h=Array.from({length:H},(_,j)=>Math.tanh(f.reduce((s,[i,v])=>s+W[i][j]*v,0)));
+  const o=intents.map((_,k)=>b[k]+h.reduce((s,a,j)=>s+a*U[j][k],0));
+  const max=Math.max(...o), e=o.map(x=>Math.exp(x-max)), sum=e.reduce((a,c)=>a+c);
+  return {h,p:e.map(x=>x/sum)};
+}
+function train(){
+  intents=[...BASE,...taught];
+  vocab=new Map();
+  for(const [q] of intents) for(const w of norm(q.replace(/\|/g," ")).split(" ")) vocab.set(squash(w),w);
+  for(const w of "брат что ты я говори меня зовут как запомни сколько будет плюс минус".split(" ")) vocab.set(squash(w),w);
+  samples=intents.flatMap(([q],k)=>q.split("|").map(s=>({f:feats(fix(s)),k})));
+  W=Array.from({length:D},()=>Array.from({length:H},rnd));
+  U=Array.from({length:H},()=>intents.map(rnd));
+  b=intents.map(()=>0);
+  for(let ep=0;ep<60;ep++) for(const {f,k} of samples){
+    const {h,p}=forward(f), lr=.3;
+    p[k]-=1;
+    const dh=h.map((a,j)=>(1-a*a)*p.reduce((s,d,c)=>s+d*U[j][c],0));
+    h.forEach((a,j)=>p.forEach((d,c)=>U[j][c]-=lr*a*d));
+    p.forEach((d,c)=>b[c]-=lr*d);
+    for(const [i,v] of f) dh.forEach((d,j)=>W[i][j]-=lr*d*v);
+  }
+}
+const pick=s=>{const a=s.split("|");return a[Math.random()*a.length|0]};
+function answer(text){
+  text=layout(text.trim());
+  let m=text.trim().match(/^запомни[,:]?\s+(.+?)\s*(?:=|\sответ\s)\s*(.+)$/i);
+  if(m&&norm(m[1])){
+    const q=norm(m[1]);
+    taught=taught.filter(t=>t[0]!==q); taught.push([q,m[2].replace(/\|/g," ")]);
+    store.set("taught",taught); train();
+    return "Запомнил, брат!";
+  }
+  const t=norm(text);
+  const fixed=fix(text), own=taught.find(x=>fix(x[0])===fixed); if(own) return own[1];
+  if(m=t.match(/меня зовут ([a-zа-я]+)/)){name=m[1][0].toUpperCase()+m[1].slice(1);store.set("name",name);return `Приятно, ${name}!`;}
+  if(t==="как меня зовут") return name?`Ты ${name}, я помню`:"Ты ещё не говорил. Скажи: меня зовут ...";
+  const s=text.toLowerCase().replace(/плюс/g,"+").replace(/минус/g,"-").replace(/умножить на/g,"*").replace(/(раз)?делить на/g,"/").replace(/,/g,".");
+  if(m=s.match(/(-?\d+(?:\.\d+)?)\s*([-+*\/xх×÷])\s*(-?\d+(?:\.\d+)?)/)){
+    const a=+m[1],c=+m[3],op=m[2];
+    if((op==="/"||op==="÷")&&c===0) return "На ноль не делю, брат";
+    const r=op==="+"?a+c:op==="-"?a-c:op==="/"||op==="÷"?a/c:a*c;
+    return "Будет "+Math.round(r*1e6)/1e6;
+  }
+  const f=feats(fixed), {p}=forward(f), k=p.indexOf(Math.max(...p));
+  // проверка: похоже ли вообще на то, чему учили
+  const x=new Map(f), sim=Math.max(...samples.filter(z=>z.k===k).map(z=>z.f.reduce((q,[i,v])=>q+v*(x.get(i)||0),0)));
+  if(p[k]<.4||sim<.45) return `Этого не знаю. Научи: запомни ${t} = твой ответ`;
+  const r=intents[k][1];
+  if(r==="@time") return "Сейчас "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+  if(r==="@date") return "Сегодня "+new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+  if(r==="@coin") return Math.random()<.5?"Орёл!":"Решка!";
+  return pick(r);
+}
+train();
+
+// ---- интернет: ищем в Википедии ----
+const ASK=/^(найди|поищи|загугли|кто такой|кто такая|кто такие|что такое|что значит|расскажи про|расскажи о|расскажи об)\s+/i;
+function topic(t){ return t.replace(/[?!]+$/,"").replace(ASK,"").trim(); }
+async function wiki(t){
+  const q=topic(t);
+  const url="https://ru.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=3&gsrsearch="+encodeURIComponent(q);
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(8000)});
+    if(!r.ok) throw new Error(r.status);
+    const page=Object.values((await r.json()).query?.pages||{})[0];
+    const text=page?.extract?.replace(/\s*\([^()]*\)/g,"").trim();
+    if(!text) return `В Википедии не нашёл «${q}». Спроси короче, или научи: запомни ${norm(q)} = твой ответ`;
+    return `Из Википедии, статья «${page.title}»: ${text}`;
+  }catch{ return "Не достучался до интернета, брат. Проверь связь"; }
+}
+// ---- умный режим: большая модель через openrouter.ai, нужен свой ключ ----
+let key=store.get("key",""), history=[];
+let halt=new AbortController(); // кнопка «Стоп»
+const SYS="Ты ТЕМА ИИ, дружелюбный собеседник. Отвечай по-русски, просто и коротко. Если просят код, дай его целиком в блоке ``` с названием языка; игры и страницы делай одним HTML-файлом. Интернета у тебя нет: если спрашивают свежее или ты не уверен, честно скажи.";
+// бесплатные сервисы без ключа; список их моделей спрашиваем на ходу
+const GAME="Ты делаешь 3D-игры для браузера. Ответь одним блоком ```html с полной игрой в одном файле и двумя строками по-русски: как играть. Подключай только three.js r128 тегом <script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"><\/script>. Не используй OrbitControls, CapsuleGeometry, внешние картинки, модели и звуки: всё строй из кода. Обязательно: свет, управление WASD и стрелками, цель, счёт, проигрыш и кнопка перезапуска, подстройка под размер окна. Пиши компактно, без заглушек. Управление: клавиши слушай на window по e.code, не по e.key, чтобы работало при русской раскладке. Вверх на клавиатуре это вверх на экране, влево это влево. В змейке запрещай разворот назад и держи очередь нажатий, чтобы быстрые повороты не терялись. Правила хорошей игры: цикл через requestAnimationFrame, движение умножай на dt и ограничивай dt до 0.05. Клавиши читай по e.code (WASD и стрелки), стрелкам и пробелу делай preventDefault, добавь кнопки для касания. В начале экран с названием и управлением, после проигрыша перезапуск без перезагрузки страницы. Очки, скорость и жизни показывай в HTML поверх холста. Сложность постепенно растёт. Столкновения проверяй через Box3 или расстояние. Препятствия переиспользуй, а не создавай бесконечно. Камера плавно следует через lerp. Машина разгоняется, тормозит с трением и поворачивает только на ходу. Свет: HemisphereLight и DirectionalLight. Подстраивай размер при resize, pixelRatio не больше 2. Звуки делай через WebAudio после первого нажатия, без внешних картинок и файлов. Перед ответом мысленно проверь, что все переменные объявлены и игра запускается без ошибок. Мир должен быть ярким: небо, туман, цветная земля, предметы вокруг. Объекты собирай из нескольких частей, а не из одного куба. Колесо-цилиндр клади набок: geometry.rotateZ(Math.PI/2) для машины, едущей вдоль оси Z. Если игра про гонки, обязательно: длинная дорога с разметкой и бортами, машина с кузовом, кабиной, фарами и крутящимися колёсами, камера сзади следует за ней, разгон и торможение, спидометр, встречные машины или соперники, деревья по обочинам, столкновения и финиш. Если просят исправить игру, верни весь исправленный файл.";
+let gameMode=false;
+// чем выше в списке, тем раньше зовём в режиме игр
+const STRONG=[/reflection\/beam/i,/laguna-s/i,/coder|devstral|codestral/i,/kimi|glm|deepseek|minimax/i,/397b|480b|ultra|120b/i,/north-mini-code/i,/qwen3\.[6-9]|super|70b/i];
+const rank=b=>{const i=STRONG.findIndex(r=>r.test(b.model));return i<0?STRONG.length:i;};
+const FREE=[
+  {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",ok:id=>!/embed|whisper|guard|bge|rerank|diffusion|tts|voice|ocr/i.test(id),spare:["gpt-oss-120b","gpt-oss-20b","Qwen2.5-VL-72B-Instruct","Mistral-Small-3.2-24B-Instruct-2506","Qwen3.5-397B-A17B","Qwen3.5-9B"]},
+  {url:"https://ai-gateway.kilo.ai/api/v1",ok:id=>/:free$|\/free$|^reflection\/beam-free$/.test(id),spare:["kilo-auto/free"]},
+  {url:"https://text.pollinations.ai",list:false,path:"/openai",spare:["openai-fast"]},
+  {url:"https://api.llm7.io/v1",ok:id=>!/embed|tts|whisper|image|audio/i.test(id),spare:["default"]}
+];
+const seeing=new Set();
+const sees=b=>seeing.has(b.model)||/openrouter|-vl|vl-|vision|pixtral|gemma-?[34]|llama-?4|qwen3\.[5-9]|mistral-small-3/i.test(b.model);
+let bots=null, good="", progress=()=>{};
+const blocked=new Map();
+async function findBots(){
+  const lists=await Promise.all(FREE.map(async f=>{
+    let ids=[];
+    if(f.list!==false) try{
+      const r=await fetch(f.url+"/models",{signal:AbortSignal.timeout(6000)});
+      const data=(await r.json()).data;
+      data.forEach(m=>{if(m.architecture?.input_modalities?.includes("image")) seeing.add(m.id);});
+      ids=data.map(m=>m.id).filter(f.ok);
+    }catch{}
+    return (ids.length?ids:f.spare).map(model=>({url:f.url+(f.path||"/chat/completions"),model}));
+  }));
+  // по очереди из разных сервисов
+  const mix=[];
+  for(let i=0;lists.some(l=>l[i]);i++) for(const l of lists) if(l[i]) mix.push(l[i]);
+  return mix;
+}
+const STYLE={"":"",
+  bro:" Общайся как весёлый кореш: на «ты», по-простому, с шутками, можно «брат», без мата.",
+  teacher:" Общайся как терпеливый учитель: объясняй по шагам и с примерами.",
+  short:" Отвечай очень коротко, одним-двумя предложениями."};
+let style=store.get("style","");
+function short(id){
+  const names=[[/deepseek/i,"дип"],[/qwen/i,"квен"],[/nemotron/i,"немо"],[/gpt|openai/i,"джипити"],[/beam/i,"бим"],[/laguna/i,"лагуна"],[/north|cohere/i,"норт"],[/llama/i,"лама"],[/stral/i,"мистраль"],[/gemma|gemini/i,"джемма"],[/glm/i,"глм"],[/kimi/i,"кими"],[/inkling/i,"инк"],[/kilo/i,"кило"]];
+  return (names.find(n=>n[0].test(id))||[0,id.split("/").pop().split(/[-:]/)[0]])[1];
+}
+async function call(bot,t,sys=gameMode?GAME:SYS,past=history.slice(-6)){
+  if(!gameMode) sys+=" Тебя зовут Тема ИИ. Если спрашивают, кто ты или как тебя зовут, отвечай: я Тема ИИ. Отвечай по-русски, грамотно и коротко, 1-4 предложения, подробно только если просят. Не показывай свои рассуждения. Если просьба непонятна, коротко переспроси."+(STYLE[style]||"");
+  const r=await fetch(bot.url,{
+    method:"POST", signal:AbortSignal.any([halt.signal,AbortSignal.timeout(gameMode?180000:60000)]),
+    headers:{"Content-Type":"application/json",...(bot.key&&{Authorization:"Bearer "+bot.key})},
+    body:JSON.stringify({model:bot.model,...(gameMode&&{max_tokens:12000}),messages:[{role:"system",content:sys},...past,{role:"user",content:t}]})
+  });
+  if(!r.ok) throw new Error("ошибка "+r.status);
+  const a=(await r.json()).choices?.[0]?.message?.content?.replace(/<think>[\s\S]*?<\/think>/g,"").replace(/\*\*/g,"").trim();
+  if(!a) throw new Error("пустой ответ");
+  // на русский вопрос пришла простыня по-английски: берём другую нейронку
+  const q=typeof t==="string"?t:"";
+  if(!gameMode&&/[а-яё]/i.test(q)&&!/англ|english|перев|код/i.test(q)){
+    const txt=a.replace(/```[\s\S]*?```/g,""), ru=(txt.match(/[а-яё]/gi)||[]).length, en=(txt.match(/[a-z]/gi)||[]).length;
+    if(en>80&&en>ru*2) throw new Error("ответ не по-русски");
+  }
+  if(gameMode&&!/<\/html>|NOERRORS/i.test(a)) throw new Error("игра пришла не целиком");
+  return a;
+}
+async function smart(t,pic){
+  progress("🔌 Ищу нейронки");
+  bots??=await findBots();
+  const queue=gameMode?[...bots].sort((a,b)=>rank(a)-rank(b)).slice(0,15):(pic?[...bots]:bots.slice(0,20)).sort((a,b)=>(b.model===good)-(a.model===good));
+  if(key) queue.unshift({url:"https://openrouter.ai/api/v1/chat/completions",model:"openrouter/free",key});
+  if(pic) for(let i=queue.length-1;i>=0;i--) if(!sees(queue[i])) queue.splice(i,1);
+  const content=pic?[{type:"text",text:t},{type:"image_url",image_url:{url:pic}}]:t;
+  let why=pic&&!queue.length?"ни одна доступная нейронка сейчас не видит картинки":"все заняты, подожди минутку";
+  let n=0;
+  for(const bot of queue){
+    if(halt.signal.aborted) break;
+    n++;
+    if(blocked.get(bot.url+bot.model)>Date.now()) continue;
+    progress("🧠 Тема ИИ думает");
+    try{
+      const a=await call(bot,content);
+      good=bot.model;
+      history.push({role:"user",content:(pic?"[фото] ":"")+t},{role:"assistant",content:a});
+      return a+"\n\n· "+short(bot.model);
+    }catch(e){ if(halt.signal.aborted) break; why=e.message; blocked.set(bot.url+bot.model,Date.now()+60000); }
+  }
+  throw new Error(why);
+}
+// ---- команда: один пишет, браузер запускает, другие проверяют и чинят ----
+const CHECK="Ты проверяешь чужую 3D-игру на three.js r128. Найди ошибки: синтаксис, несуществующие функции, неработающее управление, столкновения, счёт, перезапуск, а также то, что просили в задании, но не сделано (в гонке нужны дорога, соперники и камера за машиной; колёса не должны стоять торчком). Если всё исправно, ответь одним словом NOERRORS. Иначе верни весь исправленный файл одним блоком ```html, ничего не выкидывая.";
+const htmlOf=a=>(a.match(/```html?[^\n]*\n([\s\S]*?)```/i)?.[1]||a.match(/<!doctype[\s\S]*<\/html>/i)?.[0]||"").trim();
+function testRun(html){
+  return new Promise(done=>{
+    const errors=[], f=document.createElement("iframe");
+    const spy=`<script>addEventListener("error",e=>parent.postMessage({gameError:e.message||"не загрузился "+(e.target&&e.target.src)},"*"),true);addEventListener("unhandledrejection",e=>parent.postMessage({gameError:String(e.reason)},"*"));<\/script>`;
+    const hear=e=>{if(e.source===f.contentWindow&&e.data?.gameError) errors.push(e.data.gameError);};
+    addEventListener("message",hear);
+    f.sandbox="allow-scripts";
+    f.style.cssText="position:fixed;left:0;top:0;width:640px;height:400px;opacity:.01;pointer-events:none;z-index:-1";
+    f.srcdoc=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+spy):html.replace(/^(\s*<!doctype[^>]*>)?/i,m=>m+spy);
+    document.body.append(f);
+    setTimeout(()=>{removeEventListener("message",hear);f.remove();done([...new Set(errors)].slice(0,5));},4000);
+  });
+}
+async function team(task){
+  const first=await smart(task), author=good;
+  let code=htmlOf(first);
+  if(!code) return first;
+  progress("🧪 Запускаю игру и ищу ошибки");
+  let errors=await testRun(code);
+  const helpers=bots.filter(b=>b.model!==author).sort((a,b)=>rank(a)-rank(b));
+  const checked=[];
+  let tries=0;
+  for(const bot of helpers){
+    if(halt.signal.aborted) break;
+    if(checked.length>=(errors.length?3:2)||tries>=6) break;
+    if(blocked.get(bot.url+bot.model)>Date.now()) continue;
+    tries++;
+    progress(`🔍 Тема ИИ проверяет игру`+(errors.length?`, ошибок: ${errors.length}`:""));
+    try{
+      const a=await call(bot,`Задание: ${task}\nОшибки при запуске: ${errors.join("; ")||"не замечены"}\n\n\`\`\`html\n${code}\n\`\`\``,CHECK,[]);
+      const fixed=htmlOf(a);
+      checked.push(bot.model);
+      if(!fixed){ if(!errors.length) break; continue; }
+      if(fixed.length<code.length*.6) continue; // выкинул полигры, не берём
+      progress("🧪 Перепроверяю исправления");
+      const now=await testRun(fixed);
+      if(now.length<=errors.length){ code=fixed; errors=now; }
+    }catch{ if(halt.signal.aborted) break; blocked.set(bot.url+bot.model,Date.now()+60000); }
+  }
+  const report=(halt.signal.aborted?"Проверку остановил, игра как есть":checked.length?"Проверяли: "+[...new Set(checked.map(short))].join(", "):"Проверяющие не ответили")+"\n"+
+    (errors.length?"⚠ Остались ошибки: "+errors.join("; ")+". Напиши «исправь»":"✅ При запуске ошибок нет");
+  const full="```html\n"+code+"\n```";
+  history[history.length-1]={role:"assistant",content:full};
+  const note=first.split("\n\n· ")[0].replace(/```[\s\S]*?```/g,"").trim();
+  return `${note}\n${full}\n\n· ${short(author)}\n${report}`;
+}
+async function reply(t,pic){
+  if(pic){
+    const task=t||"Что на этой картинке? Если на ней есть вопрос или ошибка, помоги.";
+    const game=gameMode;
+    try{
+      gameMode=false;
+      progress("👀 Смотрю на картинку");
+      const seen=await smart(game?`Опиши картинку подробно, чтобы по описанию сделать по ней игру. Пожелание: ${t||"нет"}`:task,pic);
+      gameMode=game;
+      return game?await team(`${t||"сделай игру по картинке"}. Что на картинке: ${seen.split("\n\n· ")[0]}`):seen;
+    }catch(e){ gameMode=game; return `Не смог разобрать фото (${e.message}). Подожди минуту и попробуй ещё`; }
+  }
+  const fixed=layout(t.trim());
+  const own=taught.some(x=>fix(x[0])===fix(fixed)), base=intents.some(([q])=>q.split("|").includes(norm(fixed)));
+  const local=own||base||/^запомни|меня зовут|\d\s*([-+*\/×÷]|плюс|минус|умножить|делить)\s*\d/i.test(fixed);
+  if(gameMode&&!/^запомни/i.test(fixed)){
+    try{ return await team(fixed); }
+    catch(e){ return `Игра не получилась (${e.message}). Подожди минуту и попробуй ещё, или попроси игру попроще`; }
+  }
+  if(!local){
+    try{ return await smart(fixed); }
+    catch(e){ return `Умный режим не сработал (${e.message}). ` + await wiki(fixed); }
+  }
+  if(!own&&!base&&ASK.test(fixed)) return wiki(fixed);
+  const a=answer(t);
+  return a.startsWith("Этого не знаю") ? wiki(fixed) : a;
+}
+
+if(typeof document!=="undefined"){
+  const $=id=>document.getElementById(id);
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let on=false,rec=null,talking=false;
+  const say=(t,me)=>{const d=document.createElement("div");d.className="m"+(me?" me":"");d.textContent=t;$("log").append(d);$("log").scrollTop=1e9;return d;};
+  const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
+  function codeBox(lang,code){
+    const html=/^html?$/i.test(lang)||/^\s*<(!doctype|html)/i.test(code);
+    const ext=html?"html":({python:"py",py:"py",javascript:"js",js:"js",css:"css"}[lang.toLowerCase()]||"txt");
+    const box=el("div","","code"), bar=el("div","","bar"), pre=el("pre",code);
+    const btn=(name,fn)=>{const b=el("button",name);b.type="button";b.onclick=()=>fn(b);bar.append(b);};
+    bar.append(el("span",html?"HTML":lang||"код"));
+    btn("Скопировать",async b=>{
+      try{await navigator.clipboard.writeText(code);b.textContent="Скопировано ✓";}
+      catch{getSelection().selectAllChildren(pre);b.textContent="Жми Ctrl+C";}
+    });
+    btn("Скачать ."+ext,()=>{
+      const link=el("a");link.href=URL.createObjectURL(new Blob([code],{type:"text/plain;charset=utf-8"}));
+      link.download="tema."+ext;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    });
+    if(html) btn("▶ Запустить",b=>{
+      let f=box.querySelector("iframe");
+      if(f){f.remove();b.textContent="▶ Запустить";return;}
+      f=el("iframe");f.sandbox="allow-scripts allow-pointer-lock";f.srcdoc=code;f.onload=()=>f.contentWindow.focus();box.append(f);f.scrollIntoView({block:"nearest"});b.textContent="■ Закрыть";f.focus();
+    });
+    box.append(bar,pre);return box;
+  }
+  // делит ответ на обычный текст и блоки кода
+  function render(d,text){
+    d.raw=text; d.textContent="";
+    if(/^\s*<(!doctype|html)/i.test(text)) text="```html\n"+text.split("\n\n· ")[0]+"\n```";
+    const re=/```([\w+-]*)[^\n]*\n([\s\S]*?)(?:```|$)/g;
+    let last=0,m,hasCode=false;
+    while((m=re.exec(text))){
+      d.append(text.slice(last,m.index).trim(),codeBox(m[1],m[2].trimEnd()));
+      last=re.lastIndex;hasCode=true;
+    }
+    d.append(text.slice(last).trim());
+    if(hasCode) d.style.width="100%";
+  }
+  let queue=[]; // держим ссылки, иначе Chrome иногда теряет конец озвучки
+  function speak(t){
+    speechSynthesis.cancel();
+    const clean=t.split("\n\n· ")[0].replace(/```[\s\S]*?(```|$)/g," Код на экране. ").replace(/[*#_`]/g,"").trim()||"Готово";
+    // режем на куски: длинный текст Chrome обрывает на середине
+    const parts=clean.match(/[^.!?\n]{1,180}[.!?]?|[.!?]/g).map(x=>x.trim()).filter(x=>/[а-яёa-z0-9]/i.test(x));
+    if(!parts.length) parts.push("Готово");
+    // самый живой русский голос из тех, что есть в браузере
+    const score=v=>(/natural|neural/i.test(v.name)?4:/online|google|premium|enhanced/i.test(v.name)?2:0)+(/svetlana|светлана/i.test(v.name)?1:0);
+    const voice=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("ru")).sort((a,b)=>score(b)-score(a))[0];
+    talking=true; $("face").textContent="🗣️";
+    queue=parts.map((part,i)=>{
+      const u=new SpeechSynthesisUtterance(part); u.lang="ru-RU"; u.rate=1.02; if(voice) u.voice=voice;
+      if(i===parts.length-1) u.onend=u.onerror=()=>{ if(queue.at(-1)!==u) return; talking=false; deaf=Date.now()+700; $("face").textContent=on?"👂":"😎"; status(on?"слушаю тебя":""); listen(); };
+      return u;
+    });
+    queue.forEach(u=>speechSynthesis.speak(u));
+  }
+  let waiting=false;
+  async function chat(t){
+    if(waiting) return false;
+    const pic=photo; setPhoto(null);
+    const mine=say(t,true); if(pic) mine.append(el("img")),mine.lastChild.src=pic;
+    waiting=true; halt=new AbortController(); $("stop").hidden=false; status(on?"Тема ИИ думает, не слушает":"");
+    const d=say("⏳ Тема ИИ думает"), start=Date.now();
+    let stage="⏳ Тема ИИ думает";
+    const draw=()=>{const sec=(Date.now()-start)/1000|0; d.textContent=stage+"."+".".repeat(sec%3)+(sec?` ${sec} с`:"");};
+    progress=x=>{stage=x;draw();$("log").scrollTop=1e9;};
+    const timer=setInterval(draw,1000);
+    let a;
+    try{ a=(!pic&&pcCommand(t))||(gptMode?await askGPT(t,pic):await reply(t,pic)); }catch{ a="Что-то сломалось, спроси ещё раз"; }
+    clearInterval(timer); progress=()=>{}; $("stop").hidden=true;
+    if(halt.signal.aborted&&!a.includes("```")) a="⏹ Остановил";
+    waiting=false; render(d,a); $("log").scrollTop=1e9;
+    if(on){ status("отвечаю"); speak(a); }
+  }
+  const PAUSE=1500; // столько тишины = ты договорил
+  let deaf=0, quiet;
+  const status=t=>$("sub").textContent=t||"болтает, ищет и пишет код";
+  // микрофон включаем один раз и не выключаем: иначе Chrome снова спрашивает разрешение
+  function listen(){
+    if(!on||rec) return;
+    const r=rec=new SR(); r.lang="ru-RU"; r.continuous=true; r.interimResults=true;
+    let done=0, timer, stopped=false;
+    r.onstart=()=>{
+      clearTimeout(quiet);
+      quiet=setTimeout(()=>status("не слышу тебя: проверь, тот ли микрофон выбран"),10000);
+    };
+    r.onresult=e=>{
+      clearTimeout(quiet);
+      const total=e.results.length;
+      // перебить: пока она говорит, ловим только слова-стопы
+      if(talking&&!waiting){
+        const words=x=>x.toLowerCase().match(/[а-яё]+/g)||[];
+        const own=new Set(words(queue.map(u=>u.text).join(" "))); // чтобы не перебивала сама себя
+        const said=words([...e.results].slice(e.resultIndex).map(x=>x[0].transcript).join(" "));
+        if(said.some(w=>/^(понял|поняла|понятно|стоп|хватит|замолчи|заткнись|тихо|подожди|погоди)$/.test(w)&&!own.has(w))){
+          queue=[]; speechSynthesis.cancel(); talking=false;
+          deaf=Date.now()+1200; done=total; clearTimeout(timer);
+          $("face").textContent="👂"; status("слушаю тебя");
+          return;
+        }
+      }
+      // пока думает или говорит сама, услышанное пропускаем
+      if(talking||waiting||Date.now()<deaf){done=total;return;}
+      const heard=[...e.results].slice(done).map(x=>x[0].transcript).join(" ").replace(/\s+/g," ").trim();
+      if(!heard) return;
+      let cmd=heard;
+      if(wake){
+        const m=heard.match(/(?:^|\s)т[её]ма(?=$|[\s,.!?])[,.!?]?\s*(.*)$/i);
+        if(!m){ status("скажи «Тема», и я отвечу"); if(e.results[total-1].isFinal) done=total; return; }
+        cmd=m[1]||"Ты тут?";
+      }
+      $("msg").value=heard; status("слышу тебя");
+      clearTimeout(timer);
+      timer=setTimeout(()=>{done=total;$("msg").value="";if(on&&!waiting&&!talking)chat(cmd);},PAUSE);
+    };
+    r.onerror=e=>{
+      if(e.error==="no-speech"||e.error==="aborted") return;
+      stopped=true; off(); say("Микрофон не работает ("+e.error+"). Пиши текстом");
+    };
+    r.onend=()=>{ if(rec!==r) return; rec=null; if(on&&!stopped) setTimeout(listen,300); };
+    $("face").textContent="👂"; if(!talking&&!waiting) status("слушаю тебя"); r.start();
+  }
+  function off(){on=false;talking=false;clearTimeout(quiet);const r=rec;rec=null;r?.abort();status("");speechSynthesis.cancel();$("face").textContent="😎";$("voice").textContent="🎤 Говорить голосом";}
+  $("voice").onclick=()=>{
+    if(on) return off();
+    if(!SR) return say("Тут нет распознавания речи, открой в Chrome");
+    on=true; $("voice").textContent="Выключить голос"; listen();
+  };
+  const keyState=()=>$("keystate").textContent=key?"Вопросы идут на openrouter.ai. Чтобы убрать ключ, сохрани пустое поле":"Без ключа вопросы идут на чужие бесплатные серверы, личное не пиши";
+  keyState();
+  $("keyform").onsubmit=e=>{e.preventDefault();key=$("key").value.trim();store.set("key",key);$("key").value="";keyState();};
+  for(const b of $("chips").children) b.onclick=()=>chat(b.textContent);
+  let photo=null;
+  function setPhoto(url){
+    photo=url; $("preview").hidden=!url;
+    if(url) $("preview").querySelector("img").src=url;
+  }
+  // уменьшаем, чтобы быстрее отправлялось
+  async function addPhoto(file){
+    if(!file?.type.startsWith("image/")) return;
+    try{
+      const img=await createImageBitmap(file), k=Math.min(1,1280/Math.max(img.width,img.height));
+      const c=el("canvas"); c.width=img.width*k; c.height=img.height*k;
+      const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+      setPhoto(c.toDataURL("image/jpeg",.85));
+    }catch{ say("Эту картинку открыть не получилось, попробуй jpg или png"); }
+  }
+  $("preview").querySelector("button").onclick=()=>setPhoto(null);
+  addEventListener("paste",e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith("image/"));if(f){e.preventDefault();addPhoto(f);}});
+  addEventListener("dragover",e=>e.preventDefault());
+  addEventListener("drop",e=>{e.preventDefault();addPhoto(e.dataTransfer.files[0]);});
+  let note=null;
+  $("game").onclick=()=>{
+    if(waiting) return;
+    gameMode=!gameMode;
+    $("game").setAttribute("aria-pressed",gameMode);
+    $("game").textContent="🎮 Игры 3D: "+(gameMode?"вкл":"выкл");
+    // подсказка всегда одна: включил — показали, выключил — убрали
+    note?.remove(); note=null;
+    if(gameMode&&gptMode) $("gpt").click();
+    if(gameMode) note=say("Режим «Игры 3D» включён. Напиши, какую игру сделать, например: гонки, где объезжаешь кубы");
+  };
+  $("form").onsubmit=e=>{e.preventDefault();const t=$("msg").value.trim();if((t||photo)&&!waiting){$("msg").value="";chat(t);}};
+  // ---- режим ChatGPT и список разговоров
+  let gptMode=false, gptNote=null;
+  // открытые модели OpenAI на бесплатных серверах, без входа и ключа
+  const GPT=[
+    {url:FREE[0].url+"/chat/completions",model:"gpt-oss-120b"},
+    {url:FREE[0].url+"/chat/completions",model:"gpt-oss-20b"},
+    {url:FREE[2].url+FREE[2].path,model:"openai-fast"}
+  ];
+  async function askGPT(t,pic){
+    if(pic) return "В режиме ChatGPT картинки не видно. Выключи режим и отправь фото ещё раз";
+    for(const bot of GPT){
+      try{
+        const a=await call(bot,t,"Ты дружелюбный помощник. Отвечай по-русски, понятно и по делу. С тобой можно говорить голосом: пользователь жмёт кнопку «Говорить голосом», а твой ответ озвучивается. Если разговор голосовой, отвечай коротко.",history.slice(-20));
+        history.push({role:"user",content:t},{role:"assistant",content:a});
+        return a+"\n\n· "+short(bot.model);
+      }catch{}
+    }
+    // все модели OpenAI заняты: спрашиваем другие бесплатные, их имя видно под ответом
+    try{ return await smart(t); }
+    catch{ return "Бесплатные серверы сейчас заняты. Подожди минуту и спроси ещё раз"; }
+  }
+  let wake=store.get("wake",true);
+  const wakeText=()=>$("wake").textContent="Позывной «Тема»: "+(wake?"вкл":"выкл");
+  wakeText(); $("wake").onclick=()=>{wake=!wake;store.set("wake",wake);wakeText();};
+  const skin=v=>{document.body.dataset.skin=v;$("skin").value=v;store.set("skin",v);};
+  skin(store.get("skin","")); $("skin").onchange=()=>skin($("skin").value);
+  const cv=$("rain"), g=cv.getContext("2d"); let drops=[];
+  setInterval(()=>{
+    if(document.body.dataset.skin!=="matrix"||matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight;drops=Array.from({length:Math.ceil(innerWidth/16)},()=>Math.random()*50);}
+    g.fillStyle="rgba(0,0,0,.08)"; g.fillRect(0,0,cv.width,cv.height); g.fillStyle="#1f9d55"; g.font="14px monospace";
+    drops.forEach((y,i)=>{g.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y*16); drops[i]=y*16>cv.height&&Math.random()>.97?0:y+1;});
+  },60);
+  const av=document.createElement("div"); av.id="av"; av.innerHTML="<i></i><i></i><b></b>"; $("face").before(av);
+  setInterval(()=>av.className=speechSynthesis.speaking?"talk":waiting?"think":"",200);
+  const paint=c=>{
+    store.set("color",c);
+    if(c){document.body.dataset.acc="1";document.body.style.setProperty("--acc",c);$("pick").value=c;}
+    else delete document.body.dataset.acc;
+  };
+  paint(store.get("color",""));
+  $("colors").onclick=e=>{const c=e.target.dataset.c; if(c!==undefined) paint(c);};
+  $("pick").oninput=()=>paint($("pick").value);
+  $("style").value=style;
+  $("style").onchange=()=>{style=$("style").value;store.set("style",style);};
+  // команды для ПК: только этот список, нейронки ими не управляют
+  function pcCommand(t){
+    const q=t.toLowerCase().replace(/ё/g,"е").replace(/[.!?,]+$/,"").trim();
+    const web=u=>{const w=window.open(u,"_blank"); if(w) w.opener=null; return !!w;};
+    const blocked="Браузер не дал открыть вкладку. Разреши всплывающие окна для этой страницы";
+    const mine=store.get("games",{}); // свои игры Steam: название -> номер
+    const add=q.match(/^добавь игру (.+?)\s*(?:=|номер)\s*(\d+)$/);
+    if(add){ mine[add[1]]="steam://rungameid/"+add[2]; store.set("games",mine); return "Запомнил. Теперь скажи: открой "+add[1]; }
+    let m=q.match(/^(?:найди|поищи) (?:в|на) (ютубе?|гугле?) (.+)$/);
+    if(m){
+      const u=m[1].startsWith("ют")?"https://www.youtube.com/results?search_query=":"https://www.google.com/search?q=";
+      return web(u+encodeURIComponent(m[2]))?"Ищу: "+m[2]:blocked;
+    }
+    m=q.match(/^(?:открой|запусти|включи) (.+)$/);
+    if(!m) return "";
+    const sites={"ютуб":"https://www.youtube.com","гугл":"https://www.google.com","вк":"https://vk.com","твич":"https://www.twitch.tv","переводчик":"https://translate.google.com"};
+    const apps={"калькулятор":"calculator:","настройки":"ms-settings:","дискорд":"discord://","стим":"steam://open/main",
+      "роблокс":"roblox://","рб":"roblox://","роблакс":"roblox://","роблок":"roblox://","roblox":"roblox://","майнкрафт":"minecraft://",
+      "кс":"steam://rungameid/730","кс 2":"steam://rungameid/730","кс2":"steam://rungameid/730",
+      "дота":"steam://rungameid/570","доту":"steam://rungameid/570","раст":"steam://rungameid/252490",...mine};
+    if(sites[m[1]]) return web(sites[m[1]])?"Открываю "+m[1]:blocked;
+    if(apps[m[1]]){ location.href=apps[m[1]]; return "Пробую открыть "+m[1]+". Если браузер спросит разрешение, нажми «Открыть»"; }
+    if(m[1].split(" ").length<3) return "Не знаю, как открыть «"+m[1]+"». Для игры из Steam напиши: добавь игру "+m[1]+" = номер";
+    return "";
+  }
+  $("stop").onclick=()=>{halt.abort();$("stop").hidden=true;progress("⏹ Останавливаю");};
+  $("gpt").onclick=()=>{
+    if(waiting) return;
+    gptMode=!gptMode;
+    $("gpt").setAttribute("aria-pressed",gptMode);
+    $("gpt").textContent="Режим ChatGPT: "+(gptMode?"вкл":"выкл");
+    gptNote?.remove(); gptNote=null;
+    if(gptMode&&gameMode) $("game").click();
+    if(gptMode){
+      gptNote=say("Режим ChatGPT включён, регистрация не нужна. Пиши сообщение");
+      gptNote.dataset.skip=1;
+    }
+  };
+  const snapshot=()=>({
+    m:[...$("log").querySelectorAll(".m:not([data-skip])")].map(d=>[d.classList.contains("me"),d.raw??d.textContent]),
+    h:history.slice(-20)
+  });
+  const used=c=>c.m.some(x=>x[0]);
+  const hello=()=>say("Здарова! Новый разговор, спрашивай");
+  function show(c){
+    speechSynthesis.cancel();
+    $("log").textContent="";
+    history.length=0; history.push(...c.h);
+    for(const [me,text] of c.m){ const d=say(text,me); if(!me) render(d,text); }
+    $("log").scrollTop=1e9;
+  }
+  $("new").onclick=()=>{
+    if(waiting) return;
+    const c=snapshot();
+    if(used(c)) store.set("chats",[...store.get("chats",[]),c].slice(-10));
+    show({m:[],h:[]}); hello();
+  };
+  // каждое нажатие открывает предыдущий разговор, по кругу
+  $("old").onclick=()=>{
+    if(waiting) return;
+    const list=store.get("chats",[]), c=snapshot(), prev=list.pop();
+    if(!prev){ say("Старых разговоров пока нет").dataset.skip=1; return; }
+    if(used(c)) list.unshift(c);
+    store.set("chats",list); show(prev);
+  };
+  addEventListener("pagehide",()=>{const c=snapshot(); if(used(c)) store.set("chats",[...store.get("chats",[]),c].slice(-10));});
+  say("Здарова! Я ТЕМА ИИ. Спроси что угодно: чего не знаю, поищу в Википедии");
+}
+</script>
+</body>
+</html>
